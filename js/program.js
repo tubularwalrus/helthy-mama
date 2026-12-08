@@ -1,5 +1,5 @@
 // Plan generation and adaptive progression.
-import { EXERCISES, TEMPLATES, ROTATIONS, LENGTHS } from './exercises.js';
+import { EXERCISES, TEMPLATES, ROTATIONS, LENGTHS, familyOf } from './exercises.js';
 import { dayKey, weekStart, addDays } from './util.js';
 
 // ── Per-exercise state ─────────────────────────────────────────────
@@ -33,36 +33,57 @@ export function defaultSets(state, ex) {
   return Math.min(ex.sets, state.settings?.sets ?? ex.sets);
 }
 
-// ── Build a concrete workout from a template ──────────────────────
-export function buildWorkout(state, templateId) {
-  const t = TEMPLATES[templateId];
-  const len = LENGTHS[state.profile.length] || LENGTHS[45];
-  const items = t.ex.slice(0, len.moves).map((id) => {
-    const ex = EXERCISES[id];
-    const st = exState(state, id);
-    return {
-      id,
-      kind: ex.kind,
-      sets: defaultSets(state, ex),
-      target: st.target,
-      weight: st.weight,
-      rest: ex.rest,
-      logged: [],
-      feel: null,
-      done: false,
-    };
-  });
-  const fin = EXERCISES[t.finisher];
-  const fst = exState(state, t.finisher);
-  const finisher = {
-    id: t.finisher,
-    kind: 'interval',
-    work: fst.work || fin.work,
-    rest: fin.rest,
-    rounds: len.rounds,
-    completed: 0,
+const WEEK_MS = 7 * 864e5;
+
+/** A number that goes up by one each calendar week (Monday start). */
+export function weekNumber(date = new Date()) {
+  return Math.round(weekStart(date).getTime() / WEEK_MS);
+}
+
+/**
+ * Which member of an exercise's family to use in a given week. Every slot
+ * shifts by the same amount, so a workout never repeats an exercise.
+ */
+export function variantFor(state, id, date = new Date()) {
+  if (state.settings?.variety === 'same') return id;
+  const fam = familyOf(id);
+  return fam[(fam.indexOf(id) + weekNumber(date)) % fam.length];
+}
+
+export function makeItem(state, id) {
+  const ex = EXERCISES[id];
+  const st = exState(state, id);
+  return {
+    id,
+    kind: ex.kind,
+    sets: defaultSets(state, ex),
+    target: st.target,
+    weight: st.weight,
+    rest: ex.rest,
+    logged: [],
+    feel: null,
     done: false,
   };
+}
+
+export function makeFinisher(state, id, rounds) {
+  const fin = EXERCISES[id];
+  const fst = exState(state, id);
+  return { id, kind: 'interval', work: fst.work || fin.work, rest: fin.rest, rounds, completed: 0, done: false };
+}
+
+/** Other exercises she could swap in (same family, not already in the workout). */
+export function swapOptions(workout, id) {
+  const used = new Set([...workout.items.map((i) => i.id), workout.finisher.id]);
+  return familyOf(id).filter((x) => x !== id && !used.has(x));
+}
+
+// ── Build a concrete workout from a template ──────────────────────
+export function buildWorkout(state, templateId, date = new Date()) {
+  const t = TEMPLATES[templateId];
+  const len = LENGTHS[state.profile.length] || LENGTHS[45];
+  const items = t.ex.slice(0, len.moves).map((id) => makeItem(state, variantFor(state, id, date)));
+  const finisher = makeFinisher(state, variantFor(state, t.finisher, date), len.rounds);
   return { templateId, name: t.name, focus: t.focus, items, finisher };
 }
 

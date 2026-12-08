@@ -488,7 +488,256 @@ export const EXERCISES = {
       props: [{ type: 'rower' }],
     },
   },
+  // ── Added for weekly variety ──
+  sumo_squat: {
+    name: 'Sumo Squat',
+    muscles: ['Glutes', 'Inner thighs', 'Quads'],
+    equip: 'Dumbbell',
+    kind: 'weight', min: 10, max: 12, sets: 3, rest: 90, start: 20, inc: 5,
+    cues: [
+      'Stand with feet wide, toes turned out, holding one dumbbell at your chest.',
+      'Push your knees out over your toes as you sit straight down.',
+      'Keep your chest tall and lower until thighs are about parallel.',
+      'Drive up through your heels and squeeze your glutes at the top.',
+    ],
+    anim: {
+      front: true,
+      A: { a: 'hip', x: 100, y: 118, t: -90, th: 55, sh: 100, ua: 70, fa: -110 },
+      B: { a: 'hip', x: 100, y: 140, t: -90, th: 15, sh: 121, ua: 70, fa: -110 },
+      props: [{ type: 'db', at: 'hand', vertical: true }],
+    },
+  },
+
+  bulgarian_split_squat: {
+    name: 'Bulgarian Split Squat',
+    muscles: ['Glutes', 'Quads'],
+    equip: 'Dumbbells + bench', perHand: true,
+    kind: 'weight', min: 8, max: 10, sets: 3, rest: 75, start: 10, inc: 5, eachSide: true,
+    cues: [
+      'Stand a big step in front of a bench and rest the top of your back foot on it.',
+      'Hold dumbbells at your sides, chest tall.',
+      'Lower straight down until your front thigh is about parallel.',
+      'Push through your front heel to stand. Finish one leg, then switch.',
+    ],
+    anim: {
+      A: { a: 'foot', x: 120, y: 186, t: -88, th: 80, sh: 95, th2: 125, sh2: 172, ua: 92, fa: 90 },
+      B: { a: 'foot', x: 120, y: 186, t: -80, th: 10, sh: 95, th2: 100, sh2: 232, ua: 92, fa: 90 },
+      props: [{ type: 'bench', x: 14, y: 150, w: 48 }, { type: 'db', at: 'hand' }],
+    },
+  },
+
+  kb_swing: {
+    name: 'Kettlebell Swing',
+    muscles: ['Glutes', 'Hamstrings', 'Cardio'],
+    equip: 'Kettlebell',
+    kind: 'weight', min: 12, max: 15, sets: 3, rest: 60, start: 15, inc: 5,
+    cues: [
+      'Stand with feet a little wider than hips, kettlebell held with both hands.',
+      'Hinge at your hips and swing the bell back between your legs.',
+      'Snap your hips forward to float the bell up to chest height — arms just guide it.',
+      'Let it fall back into the next hinge. Keep your back flat throughout.',
+    ],
+    anim: {
+      A: { a: 'foot', x: 100, y: 186, t: -20, th: 80, sh: 97, ua: 120, fa: 115 },
+      B: { a: 'foot', x: 100, y: 186, t: -92, th: 90, sh: 90, ua: -4, fa: -4 },
+      props: [{ type: 'kb', at: 'hand' }],
+      speed: 1.3,
+    },
+  },
+
+  cable_pull_through: {
+    name: 'Cable Pull-Through',
+    muscles: ['Glutes', 'Hamstrings'],
+    equip: 'Cable + rope',
+    kind: 'weight', min: 12, max: 15, sets: 3, rest: 60, start: 20, inc: 5,
+    cues: [
+      'Set a rope on the low pulley and stand facing away from it, rope between your legs.',
+      'Walk forward until there is tension, feet a bit wider than hips.',
+      'Hinge back, letting your hands travel between your legs.',
+      'Drive your hips forward to stand tall and squeeze your glutes hard.',
+    ],
+    anim: {
+      A: { a: 'foot', x: 112, y: 186, t: -20, th: 80, sh: 97, ua: 118, fa: 118 },
+      B: { a: 'foot', x: 112, y: 186, t: -90, th: 90, sh: 90, ua: 96, fa: 96 },
+      props: [{ type: 'tower', x: 18 }, { type: 'cable', x: 22, y: 176, to: 'hand' }, { type: 'grip', at: 'hand' }],
+    },
+  },
+
+  incline_db_press: {
+    name: 'Incline Dumbbell Press',
+    muscles: ['Upper chest', 'Shoulders', 'Triceps'],
+    equip: 'Dumbbells + incline bench', perHand: true,
+    kind: 'weight', min: 10, max: 12, sets: 3, rest: 90, start: 12, inc: 5,
+    cues: [
+      'Set a bench to a low incline (about 30°) and sit back with dumbbells at your shoulders.',
+      'Plant your feet and keep your shoulder blades pulled back.',
+      'Press the weights up and slightly together over your upper chest.',
+      'Lower slowly until your elbows are just below the bench.',
+    ],
+    anim: {
+      A: { a: 'hip', x: 100, y: 145, t: -130, th: 5, sh: 90, ua: -95, fa: -88 },
+      B: { a: 'hip', x: 100, y: 145, t: -130, th: 5, sh: 90, ua: 55, fa: -95 },
+      props: [
+        { type: 'line', x1: 102, y1: 154, x2: 60, y2: 104, w: 9 },
+        { type: 'line', x1: 92, y1: 155, x2: 126, y2: 155, w: 8 },
+        { type: 'line', x1: 104, y1: 160, x2: 104, y2: 186, w: 5 },
+        { type: 'db', at: 'hand' },
+      ],
+    },
+  },
+
+  machine_chest_press: {
+    name: 'Machine Chest Press',
+    muscles: ['Chest', 'Triceps', 'Shoulders'],
+    equip: 'Machine',
+    kind: 'weight', min: 10, max: 12, sets: 3, rest: 75, start: 30, inc: 5,
+    cues: [
+      'Adjust the seat so the handles line up with the middle of your chest.',
+      'Sit tall with your back against the pad and grip the handles.',
+      'Press forward until your arms are straight but not locked.',
+      'Bring the handles back slowly until you feel a light chest stretch.',
+    ],
+    anim: {
+      A: { a: 'hip', x: 88, y: 148, t: -92, th: 0, sh: 90, ua: -2, fa: 0 },
+      B: { a: 'hip', x: 88, y: 148, t: -92, th: 0, sh: 90, ua: 150, fa: -5 },
+      props: [
+        { type: 'seat', x: 66, y: 153, w: 44, back: true },
+        { type: 'line', x1: 168, y1: 70, x2: 168, y2: 186, w: 8 },
+        { type: 'grip', at: 'hand' },
+      ],
+    },
+  },
+
+  face_pull: {
+    name: 'Cable Face Pull',
+    muscles: ['Rear delts', 'Upper back', 'Posture'],
+    equip: 'Cable + rope',
+    kind: 'weight', min: 12, max: 15, sets: 3, rest: 60, start: 15, inc: 5,
+    cues: [
+      'Set the rope at about head height and grab it with thumbs pointing back.',
+      'Step back so your arms are straight and there is tension.',
+      'Pull the rope toward your face, elbows high, hands finishing by your ears.',
+      'Squeeze your shoulder blades together, then return slowly.',
+    ],
+    anim: {
+      A: { a: 'foot', x: 86, y: 186, t: -95, th: 90, sh: 90, ua: -12, fa: -12 },
+      B: { a: 'foot', x: 86, y: 186, t: -97, th: 90, sh: 90, ua: -172, fa: -14 },
+      props: [{ type: 'tower', x: 170 }, { type: 'cable', x: 168, y: 60, to: 'hand' }, { type: 'grip', at: 'hand' }],
+    },
+  },
+
+  straight_arm_pulldown: {
+    name: 'Straight-Arm Pulldown',
+    muscles: ['Back', 'Core'],
+    equip: 'Cable + bar',
+    kind: 'weight', min: 12, max: 15, sets: 3, rest: 60, start: 15, inc: 5,
+    cues: [
+      'Face a high cable with a straight bar or rope, arms extended.',
+      'Hinge forward slightly with soft knees and a flat back.',
+      'Keeping your arms straight, sweep the bar down to your thighs.',
+      'Squeeze your back at the bottom, then let it rise slowly.',
+    ],
+    anim: {
+      A: { a: 'foot', x: 96, y: 186, t: -66, th: 92, sh: 92, ua: -55, fa: -55 },
+      B: { a: 'foot', x: 96, y: 186, t: -68, th: 92, sh: 92, ua: 88, fa: 88 },
+      props: [{ type: 'tower', x: 172 }, { type: 'cable', x: 170, y: 24, to: 'hand' }, { type: 'grip', at: 'hand' }],
+    },
+  },
+
+  hammer_curl: {
+    name: 'Hammer Curl',
+    muscles: ['Biceps', 'Forearms'],
+    equip: 'Dumbbells', perHand: true,
+    kind: 'weight', min: 10, max: 12, sets: 3, rest: 60, start: 10, inc: 5,
+    cues: [
+      'Stand tall with dumbbells at your sides, palms facing in.',
+      'Keep your elbows pinned to your ribs.',
+      'Curl the weights up, keeping your palms facing each other.',
+      'Lower slowly all the way down.',
+    ],
+    anim: {
+      A: { ...stand, ua: 94, fa: 88 },
+      B: { ...stand, ua: 94, fa: -72 },
+      props: [{ type: 'db', at: 'hand', vertical: true }],
+    },
+  },
+
+  overhead_tricep_ext: {
+    name: 'Overhead Triceps Extension',
+    muscles: ['Triceps'],
+    equip: 'Dumbbell',
+    kind: 'weight', min: 12, max: 15, sets: 3, rest: 60, start: 10, inc: 5,
+    cues: [
+      'Hold one dumbbell overhead with both hands, arms straight.',
+      'Keep your elbows pointing forward and close to your head.',
+      'Lower the weight behind your head by bending only your elbows.',
+      'Straighten your arms to press it back up. Keep your ribs down.',
+    ],
+    anim: {
+      A: { ...stand, ua: -100, fa: -86 },
+      B: { ...stand, ua: -100, fa: 105 },
+      props: [{ type: 'db', at: 'hand', vertical: true }],
+    },
+  },
+
+  bird_dog: {
+    name: 'Bird Dog',
+    muscles: ['Core', 'Lower back', 'Glutes'],
+    equip: 'Mat',
+    kind: 'body', min: 8, max: 12, sets: 3, rest: 45, start: 8, eachSide: true,
+    cues: [
+      'Start on hands and knees, hands under shoulders, knees under hips.',
+      'Brace your core so your back stays flat like a table.',
+      'Reach one arm forward and the opposite leg back until both are level.',
+      'Pause for a breath, return, and switch sides.',
+    ],
+    anim: {
+      A: { a: 'hip', x: 85, y: 148, t: -19.5, th: 90, sh: 180, th2: 90, sh2: 180, ua: 90, fa: 90, ua2: 90, fa2: 90 },
+      B: { a: 'hip', x: 85, y: 148, t: -19.5, th: 178, sh: 180, th2: 90, sh2: 180, ua: -8, fa: -5, ua2: 90, fa2: 90 },
+      props: [{ type: 'mat' }],
+      speed: 0.7,
+    },
+  },
+
+  stair_climber: {
+    name: 'Stair Climber Intervals',
+    muscles: ['Cardio', 'Glutes', 'Legs'],
+    equip: 'Stair climber',
+    kind: 'interval', work: 30, rest: 30, maxWork: 45,
+    cues: [
+      'Stand tall and rest your hands lightly on the rails — don’t lean on them.',
+      'Work: speed up the steps so you’re breathing hard.',
+      'Rest: slow to an easy pace.',
+      'Press through your whole foot and squeeze your glutes each step.',
+    ],
+    anim: {
+      A: { a: 'hip', x: 88, y: 100, t: -82, th: 45, sh: 100, th2: 95, sh2: 92, ua: 40, fa: -10 },
+      B: { a: 'hip', x: 88, y: 100, t: -82, th: 95, sh: 92, th2: 45, sh2: 100, ua: 40, fa: -10 },
+      props: [{ type: 'stairs' }],
+      speed: 1.2,
+    },
+  },
 };
+
+// Interchangeable exercises: each workout slot cycles through its family
+// week to week, and "Swap" offers the rest of the family.
+export const FAMILIES = [
+  ['goblet_squat', 'leg_press', 'sumo_squat'],
+  ['reverse_lunge', 'step_up', 'bulgarian_split_squat'],
+  ['rdl', 'kb_swing', 'cable_pull_through'],
+  ['hip_thrust', 'glute_bridge'],
+  ['leg_curl', 'cable_kickback'],
+  ['db_bench', 'incline_db_press', 'machine_chest_press', 'incline_pushup'],
+  ['lat_pulldown', 'straight_arm_pulldown'],
+  ['cable_row', 'db_row', 'face_pull'],
+  ['db_shoulder_press', 'lateral_raise'],
+  ['db_curl', 'hammer_curl'],
+  ['tricep_pushdown', 'overhead_tricep_ext'],
+  ['plank', 'dead_bug', 'bird_dog', 'mountain_climber'],
+  ['bike', 'rower', 'incline_walk', 'stair_climber'],
+];
+
+export const familyOf = (id) => FAMILIES.find((f) => f.includes(id)) || [id];
 
 // Workout templates. Exercises are listed in priority order: shorter
 // sessions take the first few strength moves. `finisher` is the cardio

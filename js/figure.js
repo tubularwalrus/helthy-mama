@@ -101,6 +101,10 @@ function staticProps(g, props) {
         el('path', { d: 'M24 184 L170 172 L176 182 L28 190 Z', class: 'pr-fill' }, g);
         el('path', { d: 'M166 172 L158 86 M158 86 L138 90', class: 'pr-line', 'stroke-width': 5 }, g);
         break;
+      case 'stairs':
+        el('path', { d: 'M58 186 V174 H96 V160 H134 V186 Z', class: 'pr-fill' }, g);
+        el('path', { d: 'M136 160 L150 96 M150 96 L132 92', class: 'pr-line', 'stroke-width': 5 }, g);
+        break;
       case 'rower':
         el('path', { d: 'M24 176 H176 M30 176 V186 M170 176 V186', class: 'pr-line', 'stroke-width': 5 }, g);
         el('circle', { cx: 168, cy: 152, r: 16, class: 'pr-ring' }, g);
@@ -152,6 +156,17 @@ function attachedProps(g, props, J, front) {
         const d = dir(pr.angle);
         const h = pr.len / 2;
         el('path', { d: `M${fmt(p[0] - d[0] * h + 4)} ${fmt(p[1] - d[1] * h - 3)} L${fmt(p[0] + d[0] * h + 4)} ${fmt(p[1] + d[1] * h - 3)}`, class: 'pr-line', 'stroke-width': 7 }, g);
+        break;
+      }
+      case 'kb': {
+        const p = pt(pr.at);
+        el('path', { d: `M${fmt(p[0] - 6)} ${fmt(p[1] + 4)} Q${fmt(p[0])} ${fmt(p[1] - 6)} ${fmt(p[0] + 6)} ${fmt(p[1] + 4)}`, class: 'pr-db-bar', fill: 'none' }, g);
+        el('circle', { cx: fmt(p[0]), cy: fmt(p[1] + 11), r: 9, class: 'pr-db' }, g);
+        break;
+      }
+      case 'grip': {
+        const p = pt(pr.at);
+        el('path', { d: `M${fmt(p[0])} ${fmt(p[1] - 9)} V${fmt(p[1] + 9)}`, class: 'pr-db-bar' }, g);
         break;
       }
       case 'roller': {

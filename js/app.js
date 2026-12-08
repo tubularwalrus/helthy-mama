@@ -3,7 +3,7 @@ import { EXERCISES, TEMPLATES, LENGTHS } from './exercises.js';
 import { createFigure } from './figure.js';
 import { load, save, fresh, clear, exportJSON, importJSON } from './store.js';
 import {
-  exState, defaultSets, weightTap, buildWorkout, estimateMinutes, nextTemplateId, weekPlan, sessionsInWeek,
+  exState, defaultSets, weightTap, buildWorkout, makeItem, makeFinisher, swapOptions, estimateMinutes, nextTemplateId, weekPlan, sessionsInWeek,
   weekStreak, progress, progressFinisher, volumeOf,
 } from './program.js';
 import { medalList, checkMedals } from './medals.js';
@@ -158,15 +158,18 @@ function nextPlannedDay() {
   return null;
 }
 
+const isNewMove = (id) => S.sessions.length > 0 && !S.sessions.some((s) => s.items?.some((i) => i.id === id) || s.finisher?.id === id);
+
 function workoutCard(templateId, { label, cta, act }) {
   const w = buildWorkout(S, templateId);
+  const fresh = [...w.items, w.finisher].filter((it) => isNewMove(it.id)).length;
   const t = TEMPLATES[templateId];
   return `
     <div class="hero-card">
       <div class="hc-top">
         <span class="eyebrow light">${label}</span>
         <h2>${esc(t.name)}</h2>
-        <div class="tags">${t.focus.map((f) => `<span>${f}</span>`).join('')}<span>~${estimateMinutes(w)} min</span></div>
+        <div class="tags">${t.focus.map((f) => `<span>${f}</span>`).join('')}<span>~${estimateMinutes(w)} min</span>${fresh ? `<span class="tag-new">✨ ${fresh} new move${fresh > 1 ? 's' : ''}</span>` : ''}</div>
       </div>
       <div class="hc-figs">${w.items.slice(0, 4).map((it) => `<div class="fig mini" data-fig="${it.id}"></div>`).join('')}</div>
       <button class="hc-list" data-act="preview" data-t="${templateId}">${w.items.length} exercises + ${EXERCISES[w.finisher.id].name.toLowerCase()} ${icon.chev}</button>
@@ -281,14 +284,14 @@ function planDays(week) {
       cls = 'done';
       body = d.sessions.map((s) => `<b>${esc(s.name)}</b><span>${icon.check} Done · ${fmtDuration(s.durationSec)}</span>`).join('');
     } else if (d.upcoming) {
-      const w = buildWorkout(S, d.upcoming);
+      const w = buildWorkout(S, d.upcoming, d.date);
       body = `<b>${TEMPLATES[d.upcoming].name}</b><span>${w.items.length} exercises · ~${estimateMinutes(w)} min</span>`;
     } else if (d.planned && d.isPast) {
       cls = 'missed'; body = `<b>Skipped</b><span>No worries — the plan picks up where you left off</span>`;
     } else {
       cls = 'rest'; body = `<b>Rest</b><span>Recover, walk, stretch</span>`;
     }
-    const act = d.upcoming ? `data-act="preview" data-t="${d.upcoming}"` : '';
+    const act = d.upcoming ? `data-act="preview" data-t="${d.upcoming}" data-day="${d.key}"` : '';
     return `<button class="plan-day ${cls} ${d.isToday ? 'today' : ''}" ${act}>
       <span class="pd-date">${date}${d.isToday ? '<i>Today</i>' : ''}</span>
       <span class="pd-body">${body}</span>${d.upcoming ? icon.chev : ''}</button>`;
@@ -311,8 +314,9 @@ function renderPlan() {
   `);
 }
 
-function openPreview(templateId) {
-  const w = buildWorkout(S, templateId);
+function openPreview(templateId, day) {
+  const date = day ? parseDay(day) : new Date();
+  const w = buildWorkout(S, templateId, date);
   const canStart = !S.active;
   openSheet(`
     <h2>${TEMPLATES[templateId].name}</h2>
@@ -320,9 +324,9 @@ function openPreview(templateId) {
     <div class="ex-list">${[...w.items, w.finisher].map((it, i) => `
       <button class="ex-row" data-act="exercise" data-id="${it.id}">
         <div class="fig thumb" data-fig="${it.id}"></div>
-        <div><b>${i === w.items.length ? '🔥 Finisher: ' : ''}${EXERCISES[it.id].name}</b><span>${prescription(it)}</span></div>
+        <div><b>${i === w.items.length ? '🔥 Finisher: ' : ''}${EXERCISES[it.id].name}${isNewMove(it.id) ? ' <em class="new-move">NEW</em>' : ''}</b><span>${prescription(it)}</span></div>
         ${icon.chev}</button>`).join('')}</div>
-    ${canStart ? `<button class="btn primary big" data-act="start" data-t="${templateId}">${icon.play} Start this workout</button>` : ''}
+    ${canStart ? `<button class="btn primary big" data-act="start" data-t="${templateId}" data-day="${day || ''}">${icon.play} Start this workout</button>` : ''}
   `);
 }
 
@@ -349,10 +353,11 @@ function openExercise(id) {
 }
 
 // ── Workout flow ───────────────────────────────────────────────────
-function startWorkout(templateId) {
+function startWorkout(templateId, day) {
   if (S.active) { ui.minimized = false; return render(); }
   unlockAudio();
-  const w = buildWorkout(S, templateId);
+  // Use the same exercises she previewed (a future day may be a different rotation week).
+  const w = buildWorkout(S, templateId, day ? parseDay(day) : new Date());
   S.active = { ...w, id: uid(), startedAt: Date.now(), idx: 0, timer: null, draft: {} };
   persist();
   closeSheet();
@@ -434,7 +439,7 @@ function renderSetView(it) {
     <div class="wk-fig"><div class="fig" data-fig="${it.id}"></div></div>
     <div class="wk-head">
       <h2>${ex.name}</h2>
-      <button class="link-btn" data-act="exercise" data-id="${it.id}">How to</button>
+      <span class="head-links">${!it.logged.length && swapOptions(S.active, it.id).length ? '<button class="link-btn" data-act="swap">⇄ Swap</button>' : ''}<button class="link-btn" data-act="exercise" data-id="${it.id}">How to</button></span>
     </div>
     <p class="muted wk-mus">${ex.muscles.join(' · ')}${ex.eachSide ? ' · each side' : ''}</p>
     <div class="set-line"><span class="set-n">Set ${Math.min(n, it.sets)} of
@@ -457,7 +462,7 @@ function renderFinisherView(f) {
   const running = S.active.timer?.type === 'interval';
   return `
     <div class="wk-fig"><div class="fig" data-fig="${f.id}"></div></div>
-    <div class="wk-head"><h2>🔥 ${ex.name}</h2><button class="link-btn" data-act="exercise" data-id="${f.id}">How to</button></div>
+    <div class="wk-head"><h2>🔥 ${ex.name}</h2><span class="head-links">${!running && swapOptions(S.active, f.id).length ? '<button class="link-btn" data-act="swap">⇄ Swap</button>' : ''}<button class="link-btn" data-act="exercise" data-id="${f.id}">How to</button></span></div>
     <p class="muted wk-mus">Cardio finisher · ${ex.equip}</p>
     <div class="set-line"><span class="set-n">${f.rounds} rounds</span><span class="goal">${f.work}s hard / ${f.rest}s easy</span></div>
     ${running ? `<div class="hold">${ring('interval')}<button class="btn soft" data-act="int-stop">End early</button></div>`
@@ -524,6 +529,33 @@ function finishExerciseEarly() {
   else if (curItem() || !a.finisher.done) startRest(it.rest, label, i);
   persist();
   render();
+}
+
+function openSwap() {
+  const a = S.active;
+  const it = curItem() || a.finisher;
+  const opts = swapOptions(a, it.id);
+  const preview = (id) => it === a.finisher ? makeFinisher(S, id, a.finisher.rounds) : makeItem(S, id);
+  openSheet(`<h2>Swap ${EXERCISES[it.id].name}</h2>
+    <p class="muted">These work the same muscles. Each keeps its own weights and progress.</p>
+    <div class="ex-list">${opts.map((id) => `
+      <button class="ex-row" data-act="swap-pick" data-id="${id}">
+        <div class="fig thumb" data-fig="${id}"></div>
+        <div><b>${EXERCISES[id].name}${isNewMove(id) ? ' <em class="new-move">NEW</em>' : ''}</b><span>${prescription(preview(id))} · ${EXERCISES[id].equip}</span></div>
+        ${icon.chev}</button>`).join('')}</div>`);
+}
+
+function swapTo(id) {
+  const a = S.active;
+  if (curItem()) {
+    if (curItem().logged.length) return;
+    a.items[a.idx] = makeItem(S, id);
+  } else {
+    a.finisher = makeFinisher(S, id, a.finisher.rounds);
+  }
+  a.draft = null;
+  persist(); closeSheet(); render();
+  toast(`Swapped to ${EXERCISES[id].name}`);
 }
 
 function startRest(sec, label, feelFor) {
@@ -905,7 +937,7 @@ function openWeigh() {
 // ── Settings ───────────────────────────────────────────────────────
 function openSettings() {
   const p = S.profile;
-  ui.edit = { days: [...p.days], length: p.length, sets: S.settings.sets, dbJump: S.settings.dbJump };
+  ui.edit = { days: [...p.days], length: p.length, sets: S.settings.sets, dbJump: S.settings.dbJump, variety: S.settings.variety };
   openSheet(settingsHTML());
 }
 
@@ -921,6 +953,9 @@ function settingsHTML() {
     <div class="field"><span>Sets per exercise</span><div class="len-pick sm two">${[2, 3].map((k) =>
       `<button class="len-opt ${e.sets === k ? 'on' : ''}" data-act="s-sets" data-k="${k}"><b>${k}</b><span>sets</span></button>`).join('')}</div>
       <p class="muted small hint">Your default. You can switch between 2 and 3 for any exercise during a workout.</p></div>
+    <div class="field"><span>Exercise variety</span><div class="len-pick sm two">${[['weekly', 'Rotate weekly'], ['same', 'Same every week']].map(([k, l]) =>
+      `<button class="len-opt ${e.variety === k ? 'on' : ''}" data-act="s-variety" data-k="${k}"><b class="txt">${l}</b></button>`).join('')}</div>
+      <p class="muted small hint">Rotate weekly switches each exercise for one that works the same muscles, so workouts feel fresh. Each exercise keeps its own progress.</p></div>
     <div class="field"><span>Dumbbell weight jumps</span><div class="len-pick sm four">${[1, 2, 2.5, 5].map((k) =>
       `<button class="len-opt ${e.dbJump === k ? 'on' : ''}" data-act="s-jump" data-k="${k}"><b>${k}</b><span>lb</span></button>`).join('')}</div>
       <p class="muted small hint">How much the plan adds when you’re ready for heavier dumbbells. Pick what your gym’s dumbbells go up by.</p></div>
@@ -1039,13 +1074,13 @@ const actions = {
   },
 
   settings: openSettings,
-  preview: ({ t }) => openPreview(t),
+  preview: ({ t, day }) => openPreview(t, day),
   exercise: ({ id }) => openExercise(id),
   medal: ({ id }) => openMedal(id),
   'medal-next': showNextMedal,
   'close-sheet': closeSheet,
 
-  start: ({ t }) => startWorkout(t),
+  start: ({ t, day }) => startWorkout(t, day),
   resume: () => { ui.minimized = false; keepAwake(true); render(); },
   minimize: () => { ui.minimized = true; ui.tab = 'today'; render(); },
   'wk-menu': () => {
@@ -1186,6 +1221,9 @@ const actions = {
   's-len': ({ m }) => { ui.edit.length = +m; refreshSheet(settingsHTML()); },
   's-sets': ({ k }) => { ui.edit.sets = +k; refreshSheet(settingsHTML()); },
   's-jump': ({ k }) => { ui.edit.dbJump = +k; refreshSheet(settingsHTML()); },
+  's-variety': ({ k }) => { ui.edit.variety = k; refreshSheet(settingsHTML()); },
+  swap: () => openSwap(),
+  'swap-pick': ({ id }) => swapTo(id),
   's-save': () => {
     const p = S.profile;
     p.name = document.getElementById('s-name').value.trim() || p.name;
@@ -1194,6 +1232,7 @@ const actions = {
     p.length = ui.edit.length;
     S.settings.sets = ui.edit.sets;
     S.settings.dbJump = ui.edit.dbJump;
+    S.settings.variety = ui.edit.variety;
     const sw = parseFloat(document.getElementById('s-start').value);
     const gw = parseFloat(document.getElementById('s-goal').value);
     p.startWeight = sw > 0 ? sw : null;

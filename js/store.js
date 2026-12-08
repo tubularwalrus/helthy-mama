@@ -44,6 +44,7 @@ function migrate(s) {
   s.settings ??= { sound: true };
   s.settings.sets ??= 3;
   s.settings.dbJump ??= 2;
+  s.settings.variety ??= 'weekly';
   s.active ??= null;
   return s;
 }
